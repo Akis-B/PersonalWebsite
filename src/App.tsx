@@ -7,7 +7,7 @@ const lettering = [
   { file: 'aca5b6514d8f434c.svg', width: 78.7035, height: 110.363, x: '43.22%', y: '36.37%', angle: -90.54 },
   { file: 'cb7810b1b3dd6f88.svg', width: 81.7631, height: 324.21, x: '77.65%', y: '35.40%', angle: -90.12 },
 ]
-const textStyle = 'font-david text-[38px] leading-none font-normal not-italic'
+const textStyle = 'font-david text-[clamp(1.5rem,1.125rem+1.33vw,2.375rem)] leading-none font-normal not-italic'
 const labelBox = 'h-[calc(2*var(--spacing-grid))] items-end'
 const labelBaseline = 'block [text-box:trim-end_cap_alphabetic]'
 const transition = 'transition-transform duration-[600ms] ease-out'
@@ -41,7 +41,7 @@ function FinanceDetails() {
   return (
     <section
       aria-label="Finance experience and projects"
-      className="ml-grid mt-[calc(4*var(--spacing-grid)-3*var(--section-row)-var(--section-lift))] grid max-w-[1090px] gap-[clamp(24px,2vw,30px)] pb-12 font-david text-[30px] leading-[1.08] font-normal wrap-break-word md:ml-[calc(2*var(--spacing-grid))]"
+      className="ml-grid mt-[calc(4*var(--spacing-grid)-3*var(--section-row)-var(--section-lift))] grid max-w-[1090px] gap-[clamp(24px,2vw,30px)] pb-12 font-david text-[clamp(1.125rem,0.625rem+1.32vw,1.875rem)] leading-[1.25] font-normal wrap-break-word md:ml-[calc(2*var(--spacing-grid))] md:leading-[1.12] xl:leading-[1.08]"
     >
       {financeEntries.map(({ title, description }) => (
         <article key={title} className="min-w-0">
