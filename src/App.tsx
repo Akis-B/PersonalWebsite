@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { sections } from './sections'
 
-const assetPathPrefix = '/assets'
+const baseUrl = import.meta.env.BASE_URL
+const assetPathPrefix = `${baseUrl}assets`
 const name = 'Georgios Akis Bouzoulas'
 const lettering = [
   { file: 'ee3f2cbf8e8c0e4c.svg', width: 99.923, height: 219.681, x: '15.20%', y: '54.03%', angle: -90.54 },
@@ -11,11 +13,6 @@ const textStyle = 'font-david text-[clamp(1.5rem,1.125rem+1.33vw,2.375rem)] lead
 const labelBox = 'h-[calc(2*var(--spacing-grid))] items-end'
 const labelBaseline = 'block [text-box:trim-end_cap_alphabetic]'
 const transition = 'transition-transform duration-[600ms] ease-out'
-const sections = [
-  { path: '/data', label: 'Data', exitDistance: 510 },
-  { path: '/finance', label: 'Finance', exitDistance: 600 },
-  { path: '/other', label: 'Other', exitDistance: 600 },
-] as const
 type ProjectEntry = {
   title: string
   description?: string
@@ -55,7 +52,7 @@ const financeEntries: ProjectEntry[] = [
   {
     title: 'Quantum Approximate Optimization Algorithm for Portfolio Risk Analysis',
     description: 'I explored how quantum computing could help investors balance risk and return by solving portfolio selection problems that become increasingly difficult for traditional computers as the number of investment options grows.',
-    href: '/documents/PH342_QAOA_Research_Poster.pdf',
+    href: `${baseUrl}documents/PH342_QAOA_Research_Poster.pdf`,
     pdf: true,
   },
   {
@@ -72,6 +69,14 @@ const otherEntries: ProjectEntry[] = [
 ]
 type Section = (typeof sections)[number]
 type PagePath = '/' | Section['path']
+
+// Make may use an absolute asset CDN URL, but its navigation remains root-relative.
+const routeBase = baseUrl.startsWith('/') ? baseUrl.replace(/\/$/, '') : ''
+
+function pageHref(page: PagePath) {
+  if (page === '/') return `${routeBase}/`
+  return routeBase ? `${routeBase}${page}/` : page
+}
 
 function ProjectVideo({ src, label }: NonNullable<ProjectEntry['video']>) {
   const [failed, setFailed] = useState(false)
@@ -191,7 +196,11 @@ function Wordmark() {
 }
 
 function readPage(): PagePath {
-  const path = window.location.pathname.replace(/\/$/, '')
+  const pathname = window.location.pathname
+  const relativePath = routeBase && pathname.startsWith(`${routeBase}/`)
+    ? pathname.slice(routeBase.length)
+    : pathname
+  const path = relativePath.replace(/\/index\.html$/, '').replace(/\/$/, '')
   return sections.find((section) => section.path === path)?.path ?? '/'
 }
 
@@ -225,7 +234,7 @@ export default function App() {
 
   function openPage(to: PagePath) {
     if (readPage() === to) return
-    window.history.pushState(null, '', to)
+    window.history.pushState(null, '', pageHref(to))
     hasNavigated.current = true
     setPath(to)
     window.scrollTo(0, 0)
@@ -258,7 +267,7 @@ export default function App() {
         <h1>
           {section ? (
             <a
-              href="/"
+              href={pageHref('/')}
               aria-label={`${name} — Home`}
               onClick={(event) => navigate(event, '/')}
               className="block min-h-11"
@@ -301,7 +310,7 @@ export default function App() {
               ) : (
                 <a
                   ref={(link) => { homeLinks.current[item.path] = link ?? undefined }}
-                  href={item.path}
+                  href={pageHref(item.path)}
                   onClick={(event) => navigate(event, item.path)}
                   className={`inline-flex min-w-11 hover:underline decoration-1 underline-offset-4 ${labelBox}`}
                 >

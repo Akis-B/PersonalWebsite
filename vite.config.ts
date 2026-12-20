@@ -5,15 +5,19 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import siteConfiguration from './.figma/make/site.json'
+import { sections } from './src/sections'
 
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === 'development'
+  const githubPages = process.env.GITHUB_PAGES === 'true'
 
   return {
-    base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : '/',
+    base: githubPages
+      ? '/PersonalWebsite/'
+      : process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL.replace(/\/+$/, '')}/` : '/',
     build: {
       sourcemap: emitSourcemaps ? 'inline' : false,
       minify: !emitSourcemaps,
@@ -30,6 +34,7 @@ react(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
       figmaLinkedPackageSourcemaps(),
+      ...(githubPages ? [githubPagesRoutes()] : []),
     ],
     resolve: {
       alias: {
@@ -51,6 +56,31 @@ react(),
     },
   }
 })
+
+/** Give each client-side page a real directory index on GitHub Pages. */
+function githubPagesRoutes(): Plugin {
+  return {
+    name: 'github-pages-routes',
+    apply: 'build',
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const index = bundle['index.html']
+        if (!index || index.type !== 'asset') {
+          this.error('Cannot generate GitHub Pages routes without index.html')
+        }
+
+        for (const section of sections) {
+          this.emitFile({
+            type: 'asset',
+            fileName: `${section.path.slice(1)}/index.html`,
+            source: index.source,
+          })
+        }
+      },
+    },
+  }
+}
 
 type FigmaSiteConfiguration = {
   title?: string
