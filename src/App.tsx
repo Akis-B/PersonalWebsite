@@ -9,6 +9,13 @@ const lettering = [
 ]
 const textStyle = 'font-david text-[42px] leading-[normal] font-normal not-italic'
 const transition = 'transition-transform duration-[600ms] ease-out'
+const sections = [
+  { path: '/data', label: 'Data', exitDistances: [0, 510, 510] },
+  { path: '/finance', label: 'Finance', exitDistances: [600, 0, 600] },
+  { path: '/other', label: 'Other', exitDistances: [820, 510, 0] },
+] as const
+type Section = (typeof sections)[number]
+type PagePath = '/' | Section['path']
 
 function Wordmark() {
   const [failed, setFailed] = useState(false)
@@ -48,46 +55,79 @@ function Wordmark() {
   )
 }
 
-const isDataPage = () => window.location.pathname.replace(/\/$/, '') === '/data'
+function readPage(): PagePath {
+  const path = window.location.pathname.replace(/\/$/, '')
+  return sections.find((section) => section.path === path)?.path ?? '/'
+}
 
 export default function App() {
-  const [showData, setShowData] = useState(isDataPage)
-  const dataHeading = useRef<HTMLHeadingElement>(null)
-  const dataLink = useRef<HTMLAnchorElement>(null)
+  const [path, setPath] = useState(readPage)
+  const section = sections.find((item) => item.path === path)
+  const sectionHeading = useRef<HTMLHeadingElement>(null)
+  const previousPath = useRef(path)
+  const homeLinks = useRef<Partial<Record<Section['path'], HTMLAnchorElement>>>({})
   const hasNavigated = useRef(false)
+  const dragStart = useRef<{ id: number; x: number; y: number } | null>(null)
 
   useEffect(() => {
     function syncPage() {
       hasNavigated.current = true
-      setShowData(isDataPage())
+      setPath(readPage())
     }
     window.addEventListener('popstate', syncPage)
     return () => window.removeEventListener('popstate', syncPage)
   }, [])
 
   useEffect(() => {
-    document.title = showData ? `Data — ${name}` : name
+    document.title = section ? `${section.label} — ${name}` : name
     if (hasNavigated.current) {
-      const target = showData ? dataHeading.current : dataLink.current
+      const target = section
+        ? sectionHeading.current
+        : homeLinks.current[previousPath.current === '/' ? '/data' : previousPath.current]
       target?.focus({ preventScroll: true })
     }
-  }, [showData])
+    previousPath.current = path
+  }, [path, section])
 
-  function navigate(event: MouseEvent<HTMLAnchorElement>, to: '/' | '/data') {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    event.preventDefault()
+  function openPage(to: PagePath) {
+    if (readPage() === to) return
     window.history.pushState(null, '', to)
     hasNavigated.current = true
-    setShowData(to === '/data')
+    setPath(to)
     window.scrollTo(0, 0)
+  }
+
+  function navigate(event: MouseEvent<HTMLAnchorElement>, to: PagePath) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    openPage(to)
   }
 
   return (
     <main className="min-h-dvh overflow-clip bg-paper px-[10.19%] pt-[22.3dvh] text-black [--wordmark-width:79.62vw] md:[--wordmark-width:min(47.98vw,725.46px)]">
-      <header className={`relative w-(--wordmark-width) max-w-full ${transition} ${showData ? '-translate-y-[13.14dvh]' : ''}`}>
+      <header className={`relative w-(--wordmark-width) max-w-full ${transition} ${section ? path === '/finance' ? '-translate-y-[13.03dvh]' : '-translate-y-[13.14dvh]' : ''}`}>
         <h1>
-          {showData ? (
-            <a href="/" aria-label={`${name} — Home`} onClick={(event) => navigate(event, '/')} className="block min-h-11">
+          {section ? (
+            <a
+              href="/"
+              aria-label={`${name} — Home`}
+              onClick={(event) => navigate(event, '/')}
+              className={`block min-h-11 ${path === '/other' ? 'touch-none select-none' : ''}`}
+              draggable={path === '/other' ? false : undefined}
+              onPointerDown={(event) => {
+                if (path !== '/other' || !event.isPrimary || event.button !== 0) return
+                dragStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+                if (event.isTrusted) event.currentTarget.setPointerCapture(event.pointerId)
+              }}
+              onPointerCancel={() => { dragStart.current = null }}
+              onPointerUp={(event) => {
+                const start = dragStart.current
+                dragStart.current = null
+                if (start?.id === event.pointerId && Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 24) {
+                  openPage('/')
+                }
+              }}
+            >
               <Wordmark />
             </a>
           ) : (
@@ -96,27 +136,44 @@ export default function App() {
         </h1>
       </header>
 
-      <div className={`ml-[5%] mt-[max(26px,calc(20.164dvh-max(44px,var(--wordmark-width)*0.15296)))] ${textStyle}`}>
-        <div className={`min-h-[clamp(64px,9.165dvh,90px)] ${transition} ${showData ? '-translate-y-[15.275dvh]' : ''}`}>
-          {showData ? (
-            <h2 ref={dataHeading} tabIndex={-1}>Data</h2>
-          ) : (
-            <a
-              ref={dataLink}
-              href="/data"
-              onClick={(event) => navigate(event, '/data')}
-              className="inline-block min-h-11 min-w-11 hover:underline decoration-1 underline-offset-4"
+      <div
+        role={section ? undefined : 'navigation'}
+        aria-label={section ? undefined : 'Sections'}
+        className={`ml-[5%] mt-[max(26px,calc(20.164dvh-max(44px,var(--wordmark-width)*0.15296)))] grid auto-rows-(--section-row) [--section-row:clamp(64px,9.165dvh,90px)] ${textStyle}`}
+      >
+        {sections.map((item, index) => {
+          const active = path === item.path
+          const exiting = !!section && !active
+          return (
+            <div
+              key={item.path}
+              aria-hidden={exiting || undefined}
+              className={`transition-[translate,visibility] duration-[600ms] ease-out ${exiting ? 'invisible' : 'visible'}`}
+              style={{
+                translate: active
+                  ? `0 calc(-15.275dvh - ${index} * var(--section-row))`
+                  : exiting
+                    ? `0 max(${section.exitDistances[index]}px, ${section.exitDistances[index] / 9.82}dvh)`
+                    : '0 0px',
+              }}
             >
-              Data
-            </a>
-          )}
-        </div>
-        <ul
-          aria-hidden={showData}
-          className={`relative grid auto-rows-[clamp(64px,9.165dvh,90px)] transition-[transform,visibility] duration-[600ms] ease-out ${showData ? 'invisible translate-y-[max(510px,52dvh)]' : 'visible'}`}
-        >
-          {['Finance', 'Other'].map((label) => <li key={label}>{label}</li>)}
-        </ul>
+              {active ? (
+                <h2 ref={sectionHeading} tabIndex={-1}>{item.label}</h2>
+              ) : exiting ? (
+                <span>{item.label}</span>
+              ) : (
+                <a
+                  ref={(link) => { homeLinks.current[item.path] = link ?? undefined }}
+                  href={item.path}
+                  onClick={(event) => navigate(event, item.path)}
+                  className="inline-block min-h-11 min-w-11 hover:underline decoration-1 underline-offset-4"
+                >
+                  {item.label}
+                </a>
+              )}
+            </div>
+          )
+        })}
       </div>
     </main>
   )
