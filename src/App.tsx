@@ -16,10 +16,11 @@ const sections = [
   { path: '/finance', label: 'Finance', exitDistances: [600, 0, 600] },
   { path: '/other', label: 'Other', exitDistances: [820, 510, 0] },
 ] as const
-const financeEntries = [
+const financeEntries: { title: string; description: string; href?: string }[] = [
   {
     title: 'International Finance Student Association',
     description: 'North America Regional Head & University Chapter President',
+    href: 'https://lnkd.in/p/gk9Wbbt2',
   },
   {
     title: 'Quantum Approximate Optimization Algorithm for Portfolio Risk Analysis',
@@ -51,9 +52,15 @@ function FinanceDetails() {
         [@media(min-width:768px)_and_(max-height:900px)]:pb-[clamp(16px,3dvh,28px)]
         [@media(min-width:768px)_and_(max-height:900px)]:text-[clamp(1.125rem,min(0.625rem+1.32vw,0.5rem+2.1dvh),1.875rem)]"
     >
-      {financeEntries.map(({ title, description }) => (
+      {financeEntries.map(({ title, description, href }) => (
         <article key={title} className="min-w-0">
-          <h3>{title}</h3>
+          <h3>
+            {href ? (
+              <a href={href} className="relative inline-block underline decoration-1 underline-offset-4 after:absolute after:inset-x-0 after:bottom-0 after:h-11 after:content-['']">
+                {title}
+              </a>
+            ) : title}
+          </h3>
           <p className="text-[#494949]">{description}</p>
         </article>
       ))}
