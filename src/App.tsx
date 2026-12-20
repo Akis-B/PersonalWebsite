@@ -23,6 +23,7 @@ type ProjectEntry = {
   pdf?: boolean
   descriptionWidth?: string
   missingMedia?: string
+  doi?: string
 }
 
 const dataEntries: ProjectEntry[] = [
@@ -31,6 +32,7 @@ const dataEntries: ProjectEntry[] = [
     description: 'I led a team of student researchers in developing a computer vision model that combines image masking and Particle Tracking Velocimetry (PTV) to reconstruct algae trajectories and estimate fluid velocities. Our work was also published in the American Physical Society’s 2026 Gallery of Fluid Motion.',
     descriptionWidth: 'max-w-[1041px]',
     missingMedia: 'Algae tracking video unavailable',
+    doi: 'https://doi.org/10.1103/APS.DFD.2026.GFM.V4422824',
   },
   {
     title: 'Housing Rights Initiative, Volunteer Data Analyst',
@@ -40,6 +42,7 @@ const dataEntries: ProjectEntry[] = [
     title: 'Random Roots, NYC Open Data Week 2026',
     description: 'I developed an interactive visualization tool using React and TypeScript that processes over one million rows of NYC Open Data, allowing users to explore relationships between environmental conditions and housing across New York City.',
     descriptionWidth: 'max-w-[1008px]',
+    href: 'https://randomroots.vercel.app/',
   },
 ]
 
@@ -81,7 +84,7 @@ function ProjectDetails({ label, entries }: { label: string; entries: ProjectEnt
         [@media(min-width:768px)_and_(max-height:900px)]:pb-[clamp(16px,3dvh,28px)]
         [@media(min-width:768px)_and_(max-height:900px)]:text-[clamp(1.125rem,min(0.625rem+1.32vw,0.5rem+2.1dvh),1.875rem)]"
     >
-      {entries.map(({ title, description, href, pdf, descriptionWidth, missingMedia }) => (
+      {entries.map(({ title, description, href, pdf, descriptionWidth, missingMedia, doi }) => (
         <article key={title} className="min-w-0">
           <h3>
             {href ? (
@@ -97,10 +100,26 @@ function ProjectDetails({ label, entries }: { label: string; entries: ProjectEnt
             ) : title}
           </h3>
           <p className={`text-[#494949] ${descriptionWidth ?? ''}`}>{description}</p>
-          {missingMedia && (
-            <figure className="mt-3 grid aspect-[376/115] min-h-16 w-[clamp(235px,24.87vw,376px)] max-w-full place-items-center bg-[#0b110d] px-4 text-center text-base leading-snug text-paper">
-              <figcaption>{missingMedia}</figcaption>
-            </figure>
+          {(missingMedia || doi) && (
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+              {missingMedia && (
+                <figure className="grid aspect-[376/115] min-h-16 w-[clamp(235px,24.87vw,376px)] max-w-full place-items-center bg-[#0b110d] px-4 text-center text-base leading-snug text-paper">
+                  <figcaption>{missingMedia}</figcaption>
+                </figure>
+              )}
+              {doi && (
+                <a
+                  href={doi}
+                  aria-label={`DOI for ${title}`}
+                  className="inline-flex min-h-11 min-w-11 items-center gap-1.5 text-base text-[#21412b] underline decoration-1 underline-offset-4"
+                >
+                  DOI
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 12 12 4M5 4h7v7" />
+                  </svg>
+                </a>
+              )}
+            </div>
           )}
         </article>
       ))}
