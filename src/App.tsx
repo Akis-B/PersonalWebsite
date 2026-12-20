@@ -7,7 +7,7 @@ const lettering = [
   { file: 'aca5b6514d8f434c.svg', width: 78.7035, height: 110.363, x: '43.22%', y: '36.37%', angle: -90.54 },
   { file: 'cb7810b1b3dd6f88.svg', width: 81.7631, height: 324.21, x: '77.65%', y: '35.40%', angle: -90.12 },
 ]
-const textStyle = 'font-david text-[42px] leading-none font-normal not-italic'
+const textStyle = 'font-david text-[38px] leading-none font-normal not-italic'
 const labelBox = 'h-[calc(2*var(--spacing-grid))] items-end'
 const labelBaseline = 'block [text-box:trim-end_cap_alphabetic]'
 const transition = 'transition-transform duration-[600ms] ease-out'
