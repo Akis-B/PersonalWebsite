@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: githubPages
-      ? '/PersonalWebsite/'
+      ? '/'
       : process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL.replace(/\/+$/, '')}/` : '/',
     build: {
       sourcemap: emitSourcemaps ? 'inline' : false,
