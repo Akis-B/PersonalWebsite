@@ -154,7 +154,7 @@ export default function App() {
       <div
         role={section ? undefined : 'navigation'}
         aria-label={section ? undefined : 'Sections'}
-        className={`mt-(--menu-gap) grid auto-rows-(--section-row) [--section-row:round(clamp(64px,9.165dvh,90px),var(--spacing-grid))] ${textStyle}`}
+        className={`mt-[calc(var(--menu-gap)-var(--spacing-grid))] grid auto-rows-(--section-row) [--section-row:round(clamp(64px,9.165dvh,90px),var(--spacing-grid))] ${textStyle}`}
       >
         {sections.map((item, index) => {
           const active = path === item.path
