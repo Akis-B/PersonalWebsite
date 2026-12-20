@@ -12,13 +12,13 @@ const labelBox = 'h-[calc(2*var(--spacing-grid))] items-end'
 const labelBaseline = 'block [text-box:trim-end_cap_alphabetic]'
 const transition = 'transition-transform duration-[600ms] ease-out'
 const sections = [
-  { path: '/data', label: 'Data', exitDistances: [0, 510, 510] },
-  { path: '/finance', label: 'Finance', exitDistances: [600, 0, 600] },
-  { path: '/other', label: 'Other', exitDistances: [820, 510, 0] },
+  { path: '/data', label: 'Data', exitDistance: 510 },
+  { path: '/finance', label: 'Finance', exitDistance: 600 },
+  { path: '/other', label: 'Other', exitDistance: 600 },
 ] as const
 type ProjectEntry = {
   title: string
-  description: string
+  description?: string
   href?: string
   pdf?: boolean
   descriptionWidth?: string
@@ -67,6 +67,9 @@ const financeEntries: ProjectEntry[] = [
     description: 'My team and I evaluated a potential merger between European defense giants Thales and Rheinmetall, ultimately recommending an alternative acquisition to strengthen Thales’ position in cybersecurity and AI.',
   },
 ]
+const otherEntries: ProjectEntry[] = [
+  { title: 'LinkedIn', href: 'https://www.linkedin.com/in/akis-bouzoulas/' },
+]
 type Section = (typeof sections)[number]
 type PagePath = '/' | Section['path']
 
@@ -99,7 +102,7 @@ function ProjectDetails({ label, entries }: { label: string; entries: ProjectEnt
               </a>
             ) : title}
           </h3>
-          <p className={`text-[#494949] ${descriptionWidth ?? ''}`}>{description}</p>
+          {description && <p className={`text-[#494949] ${descriptionWidth ?? ''}`}>{description}</p>}
           {(missingMedia || doi) && (
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
               {missingMedia && (
@@ -177,7 +180,6 @@ export default function App() {
   const previousPath = useRef(path)
   const homeLinks = useRef<Partial<Record<Section['path'], HTMLAnchorElement>>>({})
   const hasNavigated = useRef(false)
-  const dragStart = useRef<{ id: number; x: number; y: number } | null>(null)
 
   useEffect(() => {
     function syncPage() {
@@ -237,21 +239,7 @@ export default function App() {
               href="/"
               aria-label={`${name} — Home`}
               onClick={(event) => navigate(event, '/')}
-              className={`block min-h-11 ${path === '/other' ? 'touch-none select-none' : ''}`}
-              draggable={path === '/other' ? false : undefined}
-              onPointerDown={(event) => {
-                if (path !== '/other' || !event.isPrimary || event.button !== 0) return
-                dragStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
-                if (event.isTrusted) event.currentTarget.setPointerCapture(event.pointerId)
-              }}
-              onPointerCancel={() => { dragStart.current = null }}
-              onPointerUp={(event) => {
-                const start = dragStart.current
-                dragStart.current = null
-                if (start?.id === event.pointerId && Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 24) {
-                  openPage('/')
-                }
-              }}
+              className="block min-h-11"
             >
               <Wordmark />
             </a>
@@ -278,7 +266,7 @@ export default function App() {
                 translate: active
                   ? `0 calc(-1 * var(--section-lift) - ${index} * var(--section-row))`
                   : exiting
-                    ? `0 max(${section.exitDistances[index]}px, ${section.exitDistances[index] / 9.82}dvh)`
+                    ? `0 max(${section.exitDistance}px, ${section.exitDistance / 9.82}dvh)`
                     : '0 0px',
               }}
             >
@@ -304,6 +292,7 @@ export default function App() {
       </div>
       {path === '/data' && <ProjectDetails label="Data experience and projects" entries={dataEntries} />}
       {path === '/finance' && <ProjectDetails label="Finance experience and projects" entries={financeEntries} />}
+      {path === '/other' && <ProjectDetails label="Other links" entries={otherEntries} />}
     </main>
   )
 }
