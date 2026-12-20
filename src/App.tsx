@@ -104,7 +104,7 @@ export default function App() {
   }
 
   return (
-    <main className="min-h-dvh overflow-clip bg-paper px-[10.19%] pt-[22.3dvh] text-black [--wordmark-width:79.62vw] md:[--wordmark-width:min(47.98vw,725.46px)]">
+    <main className="min-h-dvh overflow-clip bg-paper bg-[image:linear-gradient(to_right,#e6dfd7_1px,transparent_1px),linear-gradient(to_bottom,#e6dfd7_1px,transparent_1px)] bg-size-[24px_24px] bg-center px-[10.19%] pt-[22.3dvh] text-black [--wordmark-width:79.62vw] md:[--wordmark-width:min(47.98vw,725.46px)]">
       <header className={`relative w-(--wordmark-width) max-w-full ${transition} ${section ? path === '/finance' ? '-translate-y-[13.03dvh]' : '-translate-y-[13.14dvh]' : ''}`}>
         <h1>
           {section ? (
