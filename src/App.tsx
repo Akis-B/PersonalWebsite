@@ -16,8 +16,42 @@ const sections = [
   { path: '/finance', label: 'Finance', exitDistances: [600, 0, 600] },
   { path: '/other', label: 'Other', exitDistances: [820, 510, 0] },
 ] as const
+const financeEntries = [
+  {
+    title: 'International Finance Student Association',
+    description: 'North America Regional Head & University Chapter President',
+  },
+  {
+    title: 'Quantum Approximate Optimization Algorithm for Portfolio Risk Analysis',
+    description: 'I explored how quantum computing could help investors balance risk and return by solving portfolio selection problems that become increasingly difficult for traditional computers as the number of investment options grows.',
+  },
+  {
+    title: 'Aurora Capital Management, Summer Analyst',
+    description: 'I conducted equity research and built financial models to identify undervalued companies and inform investment decisions.',
+  },
+  {
+    title: 'Global Case Competition at Harvard 2026',
+    description: 'My team and I evaluated a potential merger between European defense giants Thales and Rheinmetall, ultimately recommending an alternative acquisition to strengthen Thales’ position in cybersecurity and AI.',
+  },
+]
 type Section = (typeof sections)[number]
 type PagePath = '/' | Section['path']
+
+function FinanceDetails() {
+  return (
+    <section
+      aria-label="Finance experience and projects"
+      className="ml-grid mt-[calc(4*var(--spacing-grid)-3*var(--section-row)-var(--section-lift))] grid max-w-[1090px] gap-[clamp(24px,2vw,30px)] pb-12 font-david text-[30px] leading-[1.08] font-normal wrap-break-word md:ml-[calc(2*var(--spacing-grid))]"
+    >
+      {financeEntries.map(({ title, description }) => (
+        <article key={title} className="min-w-0">
+          <h3>{title}</h3>
+          <p className="text-[#494949]">{description}</p>
+        </article>
+      ))}
+    </section>
+  )
+}
 
 function Wordmark() {
   const [failed, setFailed] = useState(false)
@@ -116,6 +150,8 @@ export default function App() {
       [--wordmark-height:max(44px,calc(var(--wordmark-width)*110.966/725.46))]
       [--wordmark-top:round(22.3dvh,var(--spacing-grid))]
       [--menu-gap:calc(round(up,max(calc(42.464dvh-var(--wordmark-top)-var(--spacing-grid)),calc(var(--wordmark-height)+26px)),var(--spacing-grid))-var(--wordmark-height))]
+      [--section-row:round(clamp(64px,9.165dvh,90px),var(--spacing-grid))]
+      [--section-lift:round(15.275dvh,var(--spacing-grid))]
       pl-[calc(var(--page-inset)+var(--label-inset))] pr-(--page-inset) pt-(--wordmark-top)">
       <header className={`relative w-(--wordmark-width) max-w-full
         [--ink-baseline:calc(var(--wordmark-height)*0.3637+var(--wordmark-width)*0.0505)]
@@ -154,7 +190,7 @@ export default function App() {
       <div
         role={section ? undefined : 'navigation'}
         aria-label={section ? undefined : 'Sections'}
-        className={`mt-[calc(var(--menu-gap)-var(--spacing-grid))] grid auto-rows-(--section-row) [--section-row:round(clamp(64px,9.165dvh,90px),var(--spacing-grid))] ${textStyle}`}
+        className={`mt-[calc(var(--menu-gap)-var(--spacing-grid))] grid auto-rows-(--section-row) ${textStyle}`}
       >
         {sections.map((item, index) => {
           const active = path === item.path
@@ -166,7 +202,7 @@ export default function App() {
               className={`transition-[translate,visibility] duration-[600ms] ease-out ${exiting ? 'invisible' : 'visible'}`}
               style={{
                 translate: active
-                  ? `0 calc(-1 * round(15.275dvh, var(--spacing-grid)) - ${index} * var(--section-row))`
+                  ? `0 calc(-1 * var(--section-lift) - ${index} * var(--section-row))`
                   : exiting
                     ? `0 max(${section.exitDistances[index]}px, ${section.exitDistances[index] / 9.82}dvh)`
                     : '0 0px',
@@ -192,6 +228,7 @@ export default function App() {
           )
         })}
       </div>
+      {path === '/finance' && <FinanceDetails />}
     </main>
   )
 }
