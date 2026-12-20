@@ -16,7 +16,34 @@ const sections = [
   { path: '/finance', label: 'Finance', exitDistances: [600, 0, 600] },
   { path: '/other', label: 'Other', exitDistances: [820, 510, 0] },
 ] as const
-const financeEntries: { title: string; description: string; href?: string; pdf?: boolean }[] = [
+type ProjectEntry = {
+  title: string
+  description: string
+  href?: string
+  pdf?: boolean
+  descriptionWidth?: string
+  missingMedia?: string
+}
+
+const dataEntries: ProjectEntry[] = [
+  {
+    title: 'Quantitative Flow Analysis Using Bioluminescent Algae',
+    description: 'I led a team of student researchers in developing a computer vision model that combines image masking and Particle Tracking Velocimetry (PTV) to reconstruct algae trajectories and estimate fluid velocities. Our work was also published in the American Physical Society’s 2026 Gallery of Fluid Motion.',
+    descriptionWidth: 'max-w-[1041px]',
+    missingMedia: 'Algae tracking video unavailable',
+  },
+  {
+    title: 'Housing Rights Initiative, Volunteer Data Analyst',
+    description: 'I helped develop an internal tool that enabled staff to search approximately 5,000 housing-related conversations by semantic meaning and geographic location.',
+  },
+  {
+    title: 'Random Roots, NYC Open Data Week 2026',
+    description: 'I developed an interactive visualization tool using React and TypeScript that processes over one million rows of NYC Open Data, allowing users to explore relationships between environmental conditions and housing across New York City.',
+    descriptionWidth: 'max-w-[1008px]',
+  },
+]
+
+const financeEntries: ProjectEntry[] = [
   {
     title: 'International Finance Student Association',
     description: 'North America Regional Head & University Chapter President',
@@ -40,21 +67,21 @@ const financeEntries: { title: string; description: string; href?: string; pdf?:
 type Section = (typeof sections)[number]
 type PagePath = '/' | Section['path']
 
-function FinanceDetails() {
+function ProjectDetails({ label, entries }: { label: string; entries: ProjectEntry[] }) {
   return (
     <section
-      aria-label="Finance experience and projects"
-      className="ml-grid mt-[calc(var(--finance-offset)-3*var(--section-row)-var(--section-lift))]
+      aria-label={label}
+      className="ml-grid mt-[calc(var(--details-offset)-3*var(--section-row)-var(--section-lift))]
         grid max-w-[1090px] gap-[clamp(24px,2vw,30px)] pb-12 font-david
         text-[clamp(1.125rem,0.625rem+1.32vw,1.875rem)] leading-[1.25] font-normal wrap-break-word
-        [--finance-offset:calc(4*var(--spacing-grid))]
+        [--details-offset:calc(4*var(--spacing-grid))]
         md:leading-[1.12] lg:ml-[calc(2*var(--spacing-grid))] xl:leading-[1.08]
-        [@media(min-width:768px)_and_(max-height:900px)]:[--finance-offset:calc(3*var(--spacing-grid))]
+        [@media(min-width:768px)_and_(max-height:900px)]:[--details-offset:calc(3*var(--spacing-grid))]
         [@media(min-width:768px)_and_(max-height:900px)]:gap-[clamp(14px,2.65dvh,24px)]
         [@media(min-width:768px)_and_(max-height:900px)]:pb-[clamp(16px,3dvh,28px)]
         [@media(min-width:768px)_and_(max-height:900px)]:text-[clamp(1.125rem,min(0.625rem+1.32vw,0.5rem+2.1dvh),1.875rem)]"
     >
-      {financeEntries.map(({ title, description, href, pdf }) => (
+      {entries.map(({ title, description, href, pdf, descriptionWidth, missingMedia }) => (
         <article key={title} className="min-w-0">
           <h3>
             {href ? (
@@ -69,7 +96,12 @@ function FinanceDetails() {
               </a>
             ) : title}
           </h3>
-          <p className="text-[#494949]">{description}</p>
+          <p className={`text-[#494949] ${descriptionWidth ?? ''}`}>{description}</p>
+          {missingMedia && (
+            <figure className="mt-3 grid aspect-[376/115] min-h-16 w-[clamp(235px,24.87vw,376px)] max-w-full place-items-center bg-[#0b110d] px-4 text-center text-base leading-snug text-paper">
+              <figcaption>{missingMedia}</figcaption>
+            </figure>
+          )}
         </article>
       ))}
     </section>
@@ -251,7 +283,8 @@ export default function App() {
           )
         })}
       </div>
-      {path === '/finance' && <FinanceDetails />}
+      {path === '/data' && <ProjectDetails label="Data experience and projects" entries={dataEntries} />}
+      {path === '/finance' && <ProjectDetails label="Finance experience and projects" entries={financeEntries} />}
     </main>
   )
 }
