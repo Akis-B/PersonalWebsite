@@ -207,14 +207,17 @@ function readPage(): PagePath {
 export default function App() {
   const [path, setPath] = useState(readPage)
   const section = sections.find((item) => item.path === path)
+  const homeHeading = useRef<HTMLHeadingElement>(null)
   const sectionHeading = useRef<HTMLHeadingElement>(null)
   const previousPath = useRef(path)
   const homeLinks = useRef<Partial<Record<Section['path'], HTMLAnchorElement>>>({})
   const hasNavigated = useRef(false)
+  const restoreMenuFocus = useRef(false)
 
   useEffect(() => {
     function syncPage() {
       hasNavigated.current = true
+      restoreMenuFocus.current = false
       setPath(readPage())
     }
     window.addEventListener('popstate', syncPage)
@@ -226,7 +229,9 @@ export default function App() {
     if (hasNavigated.current) {
       const target = section
         ? sectionHeading.current
-        : homeLinks.current[previousPath.current === '/' ? '/data' : previousPath.current]
+        : restoreMenuFocus.current && previousPath.current !== '/'
+          ? homeLinks.current[previousPath.current] ?? homeHeading.current
+          : homeHeading.current
       target?.focus({ preventScroll: true })
     }
     previousPath.current = path
@@ -243,6 +248,7 @@ export default function App() {
   function navigate(event: MouseEvent<HTMLAnchorElement>, to: PagePath) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
+    restoreMenuFocus.current = event.detail === 0
     openPage(to)
   }
 
@@ -264,7 +270,7 @@ export default function App() {
         [--ink-baseline:calc(var(--wordmark-height)*0.3637+var(--wordmark-width)*0.0505)]
         top-[calc(round(var(--ink-baseline),var(--spacing-grid))-var(--ink-baseline))]
         ${transition} ${section ? 'translate-y-[calc(round(9.16dvh,var(--spacing-grid))-var(--wordmark-top))]' : ''}`}>
-        <h1>
+        <h1 ref={homeHeading} tabIndex={section ? undefined : -1} className="focus:outline-none">
           {section ? (
             <a
               href={pageHref('/')}
@@ -302,7 +308,7 @@ export default function App() {
               }}
             >
               {active ? (
-                <h2 ref={sectionHeading} tabIndex={-1} className={`flex ${labelBox}`}>
+                <h2 ref={sectionHeading} tabIndex={-1} className={`flex focus:outline-none ${labelBox}`}>
                   <span className={labelBaseline}>{item.label}</span>
                 </h2>
               ) : exiting ? (
