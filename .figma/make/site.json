@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Transforms a request into a website experience, helping users bring their ideas online.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
