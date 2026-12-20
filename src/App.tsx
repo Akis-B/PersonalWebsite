@@ -110,13 +110,17 @@ export default function App() {
       bg-[image:linear-gradient(to_right,var(--color-grid-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-grid-line)_1px,transparent_1px)]
       bg-size-[var(--spacing-grid)_var(--spacing-grid)] bg-left-top
       [--page-inset:max(var(--spacing-grid),round(10.19vw,var(--spacing-grid)))]
-      [--wordmark-width:min(79.62vw,calc(100vw-2*var(--page-inset)))]
+      [--label-inset:max(var(--spacing-grid),round(3.98vw,var(--spacing-grid)))]
+      [--wordmark-width:min(79.62vw,calc(100vw-2*var(--page-inset)-var(--label-inset)))]
       md:[--wordmark-width:min(47.98vw,725.46px)]
       [--wordmark-height:max(44px,calc(var(--wordmark-width)*110.966/725.46))]
       [--wordmark-top:round(22.3dvh,var(--spacing-grid))]
       [--menu-gap:calc(round(up,max(calc(42.464dvh-var(--wordmark-top)-var(--spacing-grid)),calc(var(--wordmark-height)+26px)),var(--spacing-grid))-var(--wordmark-height))]
-      px-(--page-inset) pt-(--wordmark-top)">
-      <header className={`relative w-(--wordmark-width) max-w-full ${transition} ${section ? 'translate-y-[calc(round(9.16dvh,var(--spacing-grid))-var(--wordmark-top))]' : ''}`}>
+      pl-[calc(var(--page-inset)+var(--label-inset))] pr-(--page-inset) pt-(--wordmark-top)">
+      <header className={`relative w-(--wordmark-width) max-w-full
+        [--ink-baseline:calc(var(--wordmark-height)*0.3637+var(--wordmark-width)*0.0505)]
+        top-[calc(round(var(--ink-baseline),var(--spacing-grid))-var(--ink-baseline))]
+        ${transition} ${section ? 'translate-y-[calc(round(9.16dvh,var(--spacing-grid))-var(--wordmark-top))]' : ''}`}>
         <h1>
           {section ? (
             <a
@@ -150,7 +154,7 @@ export default function App() {
       <div
         role={section ? undefined : 'navigation'}
         aria-label={section ? undefined : 'Sections'}
-        className={`ml-[max(var(--spacing-grid),round(3.98vw,var(--spacing-grid)))] mt-(--menu-gap) grid auto-rows-(--section-row) [--section-row:round(clamp(64px,9.165dvh,90px),var(--spacing-grid))] ${textStyle}`}
+        className={`mt-(--menu-gap) grid auto-rows-(--section-row) [--section-row:round(clamp(64px,9.165dvh,90px),var(--spacing-grid))] ${textStyle}`}
       >
         {sections.map((item, index) => {
           const active = path === item.path
