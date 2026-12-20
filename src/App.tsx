@@ -22,7 +22,7 @@ type ProjectEntry = {
   href?: string
   pdf?: boolean
   descriptionWidth?: string
-  missingMedia?: string
+  video?: { src: string; label: string }
   doi?: string
 }
 
@@ -31,7 +31,7 @@ const dataEntries: ProjectEntry[] = [
     title: 'Quantitative Flow Analysis Using Bioluminescent Algae',
     description: 'I led a team of student researchers in developing a computer vision model that combines image masking and Particle Tracking Velocimetry (PTV) to reconstruct algae trajectories and estimate fluid velocities. Our work was also published in the American Physical Society’s 2026 Gallery of Fluid Motion.',
     descriptionWidth: 'max-w-[1041px]',
-    missingMedia: 'Algae tracking video unavailable',
+    video: { src: `${assetPathPrefix}/algae_foreground_mask_clean.mp4`, label: 'Algae tracking: original footage and cleaned foreground mask' },
     doi: 'https://doi.org/10.1103/APS.DFD.2026.GFM.V4422824',
   },
   {
@@ -73,6 +73,32 @@ const otherEntries: ProjectEntry[] = [
 type Section = (typeof sections)[number]
 type PagePath = '/' | Section['path']
 
+function ProjectVideo({ src, label }: NonNullable<ProjectEntry['video']>) {
+  const [failed, setFailed] = useState(false)
+
+  return (
+    <figure className="grid aspect-[36/11] min-h-16 w-[clamp(235px,24.87vw,376px)] max-w-full place-items-center bg-[#0b110d] text-paper">
+      {failed ? (
+        <figcaption className="px-3 py-2 text-center text-base leading-snug">
+          Video couldn’t load. <a className="underline" href={src}>Open MP4</a>
+        </figcaption>
+      ) : (
+        <video
+          src={src}
+          aria-label={label}
+          controls
+          playsInline
+          preload="metadata"
+          className="block aspect-[36/11] h-auto w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#21412b]"
+          onError={() => setFailed(true)}
+        >
+          <a href={src}>Open the algae tracking video (MP4)</a>
+        </video>
+      )}
+    </figure>
+  )
+}
+
 function ProjectDetails({ label, entries }: { label: string; entries: ProjectEntry[] }) {
   return (
     <section
@@ -87,7 +113,7 @@ function ProjectDetails({ label, entries }: { label: string; entries: ProjectEnt
         [@media(min-width:768px)_and_(max-height:900px)]:pb-[clamp(16px,3dvh,28px)]
         [@media(min-width:768px)_and_(max-height:900px)]:text-[clamp(1.125rem,min(0.625rem+1.32vw,0.5rem+2.1dvh),1.875rem)]"
     >
-      {entries.map(({ title, description, href, pdf, descriptionWidth, missingMedia, doi }) => (
+      {entries.map(({ title, description, href, pdf, descriptionWidth, video, doi }) => (
         <article key={title} className="min-w-0">
           <h3>
             {href ? (
@@ -103,13 +129,9 @@ function ProjectDetails({ label, entries }: { label: string; entries: ProjectEnt
             ) : title}
           </h3>
           {description && <p className={`text-[#494949] ${descriptionWidth ?? ''}`}>{description}</p>}
-          {(missingMedia || doi) && (
+          {(video || doi) && (
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-              {missingMedia && (
-                <figure className="grid aspect-[376/115] min-h-16 w-[clamp(235px,24.87vw,376px)] max-w-full place-items-center bg-[#0b110d] px-4 text-center text-base leading-snug text-paper">
-                  <figcaption>{missingMedia}</figcaption>
-                </figure>
-              )}
+              {video && <ProjectVideo {...video} />}
               {doi && (
                 <a
                   href={doi}
