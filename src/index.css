@@ -1,5 +1,18 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'David Libre:Regular';
+  src: url('https://static.figma.com/font/DavidLibre-Regular_2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@theme {
+  --font-david: 'David Libre:Regular', Georgia, serif;
+  --color-paper: #fffcf9;
+}
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
