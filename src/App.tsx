@@ -41,7 +41,15 @@ function FinanceDetails() {
   return (
     <section
       aria-label="Finance experience and projects"
-      className="ml-grid mt-[calc(4*var(--spacing-grid)-3*var(--section-row)-var(--section-lift))] grid max-w-[1090px] gap-[clamp(24px,2vw,30px)] pb-12 font-david text-[clamp(1.125rem,0.625rem+1.32vw,1.875rem)] leading-[1.25] font-normal wrap-break-word md:ml-[calc(2*var(--spacing-grid))] md:leading-[1.12] xl:leading-[1.08]"
+      className="ml-grid mt-[calc(var(--finance-offset)-3*var(--section-row)-var(--section-lift))]
+        grid max-w-[1090px] gap-[clamp(24px,2vw,30px)] pb-12 font-david
+        text-[clamp(1.125rem,0.625rem+1.32vw,1.875rem)] leading-[1.25] font-normal wrap-break-word
+        [--finance-offset:calc(4*var(--spacing-grid))]
+        md:leading-[1.12] lg:ml-[calc(2*var(--spacing-grid))] xl:leading-[1.08]
+        [@media(min-width:768px)_and_(max-height:900px)]:[--finance-offset:calc(3*var(--spacing-grid))]
+        [@media(min-width:768px)_and_(max-height:900px)]:gap-[clamp(14px,2.65dvh,24px)]
+        [@media(min-width:768px)_and_(max-height:900px)]:pb-[clamp(16px,3dvh,28px)]
+        [@media(min-width:768px)_and_(max-height:900px)]:text-[clamp(1.125rem,min(0.625rem+1.32vw,0.5rem+2.1dvh),1.875rem)]"
     >
       {financeEntries.map(({ title, description }) => (
         <article key={title} className="min-w-0">
