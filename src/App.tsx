@@ -7,7 +7,9 @@ const lettering = [
   { file: 'aca5b6514d8f434c.svg', width: 78.7035, height: 110.363, x: '43.22%', y: '36.37%', angle: -90.54 },
   { file: 'cb7810b1b3dd6f88.svg', width: 81.7631, height: 324.21, x: '77.65%', y: '35.40%', angle: -90.12 },
 ]
-const textStyle = 'font-david text-[42px] leading-[normal] font-normal not-italic'
+const textStyle = 'font-david text-[42px] leading-none font-normal not-italic'
+const labelBox = 'h-[calc(2*var(--spacing-grid))] items-end'
+const labelBaseline = 'block [text-box:trim-end_cap_alphabetic]'
 const transition = 'transition-transform duration-[600ms] ease-out'
 const sections = [
   { path: '/data', label: 'Data', exitDistances: [0, 510, 510] },
@@ -104,8 +106,17 @@ export default function App() {
   }
 
   return (
-    <main className="min-h-dvh overflow-clip bg-paper bg-[image:linear-gradient(to_right,#e6dfd7_1px,transparent_1px),linear-gradient(to_bottom,#e6dfd7_1px,transparent_1px)] bg-size-[24px_24px] bg-center px-[10.19%] pt-[22.3dvh] text-black [--wordmark-width:79.62vw] md:[--wordmark-width:min(47.98vw,725.46px)]">
-      <header className={`relative w-(--wordmark-width) max-w-full ${transition} ${section ? path === '/finance' ? '-translate-y-[13.03dvh]' : '-translate-y-[13.14dvh]' : ''}`}>
+    <main className="min-h-dvh overflow-clip bg-paper text-black
+      bg-[image:linear-gradient(to_right,var(--color-grid-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-grid-line)_1px,transparent_1px)]
+      bg-size-[var(--spacing-grid)_var(--spacing-grid)] bg-left-top
+      [--page-inset:max(var(--spacing-grid),round(10.19vw,var(--spacing-grid)))]
+      [--wordmark-width:min(79.62vw,calc(100vw-2*var(--page-inset)))]
+      md:[--wordmark-width:min(47.98vw,725.46px)]
+      [--wordmark-height:max(44px,calc(var(--wordmark-width)*110.966/725.46))]
+      [--wordmark-top:round(22.3dvh,var(--spacing-grid))]
+      [--menu-gap:calc(round(up,max(calc(42.464dvh-var(--wordmark-top)-var(--spacing-grid)),calc(var(--wordmark-height)+26px)),var(--spacing-grid))-var(--wordmark-height))]
+      px-(--page-inset) pt-(--wordmark-top)">
+      <header className={`relative w-(--wordmark-width) max-w-full ${transition} ${section ? 'translate-y-[calc(round(9.16dvh,var(--spacing-grid))-var(--wordmark-top))]' : ''}`}>
         <h1>
           {section ? (
             <a
@@ -139,7 +150,7 @@ export default function App() {
       <div
         role={section ? undefined : 'navigation'}
         aria-label={section ? undefined : 'Sections'}
-        className={`ml-[5%] mt-[max(26px,calc(20.164dvh-max(44px,var(--wordmark-width)*0.15296)))] grid auto-rows-(--section-row) [--section-row:clamp(64px,9.165dvh,90px)] ${textStyle}`}
+        className={`ml-[max(var(--spacing-grid),round(3.98vw,var(--spacing-grid)))] mt-(--menu-gap) grid auto-rows-(--section-row) [--section-row:round(clamp(64px,9.165dvh,90px),var(--spacing-grid))] ${textStyle}`}
       >
         {sections.map((item, index) => {
           const active = path === item.path
@@ -151,24 +162,26 @@ export default function App() {
               className={`transition-[translate,visibility] duration-[600ms] ease-out ${exiting ? 'invisible' : 'visible'}`}
               style={{
                 translate: active
-                  ? `0 calc(-15.275dvh - ${index} * var(--section-row))`
+                  ? `0 calc(-1 * round(15.275dvh, var(--spacing-grid)) - ${index} * var(--section-row))`
                   : exiting
                     ? `0 max(${section.exitDistances[index]}px, ${section.exitDistances[index] / 9.82}dvh)`
                     : '0 0px',
               }}
             >
               {active ? (
-                <h2 ref={sectionHeading} tabIndex={-1}>{item.label}</h2>
+                <h2 ref={sectionHeading} tabIndex={-1} className={`flex ${labelBox}`}>
+                  <span className={labelBaseline}>{item.label}</span>
+                </h2>
               ) : exiting ? (
-                <span>{item.label}</span>
+                <span className={`flex ${labelBox}`}><span className={labelBaseline}>{item.label}</span></span>
               ) : (
                 <a
                   ref={(link) => { homeLinks.current[item.path] = link ?? undefined }}
                   href={item.path}
                   onClick={(event) => navigate(event, item.path)}
-                  className="inline-block min-h-11 min-w-11 hover:underline decoration-1 underline-offset-4"
+                  className={`inline-flex min-w-11 hover:underline decoration-1 underline-offset-4 ${labelBox}`}
                 >
-                  {item.label}
+                  <span className={labelBaseline}>{item.label}</span>
                 </a>
               )}
             </div>

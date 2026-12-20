@@ -11,6 +11,8 @@
 @theme {
   --font-david: 'David Libre:Regular', Georgia, serif;
   --color-paper: #fffcf9;
+  --color-grid-line: rgb(33 65 43 / 17%);
+  --spacing-grid: 24px;
 }
 
 @layer base {
